@@ -1,0 +1,206 @@
+[
+  {
+    "id": "alptis-zen-100",
+    "companyCode": "alptis",
+    "companyName": "Alptis",
+    "formulaName": "Zen 100",
+    "rate": 38.5,
+    "coverages": {
+      "hospi": 100,
+      "dental": 100,
+      "basicCare": 100,
+      "privateRoom": 50,
+      "optical": 100,
+      "alternativeMedicine": 0
+    },
+    "stars": 1,
+    "isRecommended": false
+  },
+  {
+    "id": "april-essentiel-150",
+    "companyCode": "april",
+    "companyName": "April",
+    "formulaName": "Essentiel 150",
+    "rate": 45.9,
+    "coverages": {
+      "hospi": 150,
+      "dental": 125,
+      "basicCare": 125,
+      "privateRoom": 60,
+      "optical": 150,
+      "alternativeMedicine": 100
+    },
+    "stars": 2,
+    "isRecommended": true
+  },
+  {
+    "id": "neoliane-confort-200",
+    "companyCode": "neoliane",
+    "companyName": "Néoliane",
+    "formulaName": "Confort 200",
+    "rate": 56.2,
+    "coverages": {
+      "hospi": 200,
+      "dental": 200,
+      "basicCare": 150,
+      "privateRoom": 70,
+      "optical": 200,
+      "alternativeMedicine": 150
+    },
+    "stars": 2,
+    "isRecommended": false
+  },
+  {
+    "id": "henner-premium-250",
+    "companyCode": "henner",
+    "companyName": "Henner",
+    "formulaName": "Premium 250",
+    "rate": 72.4,
+    "coverages": {
+      "hospi": 250,
+      "dental": 200,
+      "basicCare": 175,
+      "privateRoom": 80,
+      "optical": 250,
+      "alternativeMedicine": 200
+    },
+    "stars": 3,
+    "isRecommended": true
+  },
+  {
+    "id": "generali-equilibre",
+    "companyCode": "generali",
+    "companyName": "Generali",
+    "formulaName": "Équilibre",
+    "rate": 49.8,
+    "coverages": {
+      "hospi": 150,
+      "dental": 150,
+      "basicCare": 125,
+      "privateRoom": 60,
+      "optical": 175,
+      "alternativeMedicine": 100
+    },
+    "stars": 2,
+    "isRecommended": false
+  },
+  {
+    "id": "malakoff-serenite-200",
+    "companyCode": "malakoff",
+    "companyName": "Malakoff Humanis",
+    "formulaName": "Sérénité 200",
+    "rate": 62.0,
+    "coverages": {
+      "hospi": 200,
+      "dental": 200,
+      "basicCare": 150,
+      "privateRoom": 70,
+      "optical": 200,
+      "alternativeMedicine": 150
+    },
+    "stars": 3,
+    "isRecommended": true
+  },
+  {
+    "id": "apicil-essentiel",
+    "companyCode": "apicil",
+    "companyName": "Apicil",
+    "formulaName": "Essentiel",
+    "rate": 42.3,
+    "coverages": {
+      "hospi": 125,
+      "dental": 100,
+      "basicCare": 100,
+      "privateRoom": 50,
+      "optical": 125,
+      "alternativeMedicine": 0
+    },
+    "stars": 1,
+    "isRecommended": false
+  },
+  {
+    "id": "spvie-evolution-300",
+    "companyCode": "spvie",
+    "companyName": "SPVIE",
+    "formulaName": "Évolution 300",
+    "rate": 89.5,
+    "coverages": {
+      "hospi": 300,
+      "dental": 250,
+      "basicCare": 200,
+      "privateRoom": 100,
+      "optical": 300,
+      "alternativeMedicine": 250
+    },
+    "stars": 3,
+    "isRecommended": false
+  },
+  {
+    "id": "sollyazar-classic",
+    "companyCode": "sollyazar",
+    "companyName": "Solly Azar",
+    "formulaName": "Classic",
+    "rate": 32.9,
+    "coverages": {
+      "hospi": 100,
+      "dental": 100,
+      "basicCare": 100,
+      "privateRoom": 40,
+      "optical": 100,
+      "alternativeMedicine": 0
+    },
+    "stars": 1,
+    "isRecommended": false
+  },
+  {
+    "id": "zenioo-flex-200",
+    "companyCode": "zenioo",
+    "companyName": "Zenioo",
+    "formulaName": "Flex 200",
+    "rate": 58.7,
+    "coverages": {
+      "hospi": 200,
+      "dental": 150,
+      "basicCare": 150,
+      "privateRoom": 65,
+      "optical": 200,
+      "alternativeMedicine": 125
+    },
+    "stars": 2,
+    "isRecommended": false
+  },
+  {
+    "id": "modulassur-modul-250",
+    "companyCode": "modulassur",
+    "companyName": "Modul'Assur",
+    "formulaName": "Modul 250",
+    "rate": 78.4,
+    "coverages": {
+      "hospi": 250,
+      "dental": 250,
+      "basicCare": 175,
+      "privateRoom": 85,
+      "optical": 250,
+      "alternativeMedicine": 200
+    },
+    "stars": 3,
+    "isRecommended": false
+  },
+  {
+    "id": "cegema-integrale-300",
+    "companyCode": "cegema",
+    "companyName": "Cegema",
+    "formulaName": "Intégrale 300",
+    "rate": 119.9,
+    "coverages": {
+      "hospi": 300,
+      "dental": 250,
+      "basicCare": 200,
+      "privateRoom": 120,
+      "optical": 300,
+      "alternativeMedicine": 250
+    },
+    "stars": 3,
+    "isRecommended": false
+  }
+]

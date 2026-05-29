@@ -1,0 +1,1833 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comparateur Mutuelle — Plan d'Implémentation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ─── Palette: Blueprint / Slate ─────────────────────────────── */
+    :root {
+      --font-body: 'IBM Plex Sans', system-ui, sans-serif;
+      --font-mono: 'IBM Plex Mono', 'SF Mono', Consolas, monospace;
+
+      --bg:               #0f172a;
+      --bg-subtle:        #0a1122;
+      --surface:          #1e293b;
+      --surface-2:        #263347;
+      --surface-3:        #2d3f58;
+      --border:           rgba(148, 163, 184, 0.08);
+      --border-bright:    rgba(148, 163, 184, 0.18);
+      --text:             #e2e8f0;
+      --text-dim:         #94a3b8;
+      --text-faint:       #64748b;
+
+      /* Step accent colors */
+      --step-1:           #3b82f6;
+      --step-1-dim:       rgba(59, 130, 246, 0.12);
+      --step-1-mid:       rgba(59, 130, 246, 0.25);
+      --step-2:           #a855f7;
+      --step-2-dim:       rgba(168, 85, 247, 0.12);
+      --step-2-mid:       rgba(168, 85, 247, 0.25);
+      --step-3:           #10b981;
+      --step-3-dim:       rgba(16, 185, 129, 0.12);
+      --step-3-mid:       rgba(16, 185, 129, 0.25);
+      --step-4:           #f59e0b;
+      --step-4-dim:       rgba(245, 158, 11, 0.12);
+      --step-4-mid:       rgba(245, 158, 11, 0.25);
+
+      --green:            #10b981;
+      --green-dim:        rgba(16, 185, 129, 0.12);
+      --red:              #f43f5e;
+      --red-dim:          rgba(244, 63, 94, 0.12);
+      --amber:            #f59e0b;
+      --amber-dim:        rgba(245, 158, 11, 0.12);
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg:             #f1f5f9;
+        --bg-subtle:      #e8edf5;
+        --surface:        #ffffff;
+        --surface-2:      #f8fafc;
+        --surface-3:      #f1f5f9;
+        --border:         rgba(30, 41, 59, 0.08);
+        --border-bright:  rgba(30, 41, 59, 0.18);
+        --text:           #0f172a;
+        --text-dim:       #475569;
+        --text-faint:     #94a3b8;
+        --step-1-dim:     rgba(59, 130, 246, 0.08);
+        --step-1-mid:     rgba(59, 130, 246, 0.15);
+        --step-2-dim:     rgba(168, 85, 247, 0.08);
+        --step-2-mid:     rgba(168, 85, 247, 0.15);
+        --step-3-dim:     rgba(16, 185, 129, 0.08);
+        --step-3-mid:     rgba(16, 185, 129, 0.15);
+        --step-4-dim:     rgba(245, 158, 11, 0.08);
+        --step-4-mid:     rgba(245, 158, 11, 0.15);
+        --green-dim:      rgba(16, 185, 129, 0.08);
+        --red-dim:        rgba(244, 63, 94, 0.08);
+        --amber-dim:      rgba(245, 158, 11, 0.08);
+      }
+    }
+
+    /* ─── Reset & Base ──────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-body);
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse at 15% 10%, rgba(59,130,246,0.07) 0%, transparent 45%),
+        radial-gradient(ellipse at 85% 80%, rgba(168,85,247,0.06) 0%, transparent 45%),
+        radial-gradient(circle, var(--border) 1px, transparent 1px);
+      background-size: auto, auto, 28px 28px;
+      overflow-wrap: break-word;
+      padding: 0 0 80px;
+    }
+
+    /* ─── Layout ─────────────────────────────────────────────────── */
+    .page-wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ─── Header ─────────────────────────────────────────────────── */
+    .page-header {
+      padding: 60px 24px 48px;
+      max-width: 1100px;
+      margin: 0 auto;
+      position: relative;
+    }
+    .page-header__eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--step-1);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .page-header__eyebrow::before {
+      content: '';
+      width: 24px;
+      height: 2px;
+      background: var(--step-1);
+      display: inline-block;
+    }
+    .page-header__title {
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 700;
+      letter-spacing: -1.5px;
+      line-height: 1.1;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+    .page-header__sub {
+      font-size: 16px;
+      color: var(--text-dim);
+      max-width: 600px;
+      line-height: 1.6;
+    }
+    .header-meta {
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .header-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--border-bright);
+      color: var(--text-dim);
+      background: var(--surface);
+    }
+    .header-badge--highlight {
+      border-color: var(--step-3);
+      color: var(--step-3);
+      background: var(--step-3-dim);
+    }
+
+    /* ─── Section headings ───────────────────────────────────────── */
+    .section-title {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--text-faint);
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-title__dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .section {
+      margin-bottom: 56px;
+    }
+
+    /* ─── Cards ──────────────────────────────────────────────────── */
+    .ve-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px;
+      position: relative;
+    }
+    .ve-card--elevated {
+      background: var(--surface-2);
+      box-shadow: 0 2px 12px rgba(0,0,0,0.18), 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .ve-card--recessed {
+      background: var(--bg-subtle);
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.15);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    .card-grid > *, .flex > * { min-width: 0; }
+
+    /* ─── KPI Row ─────────────────────────────────────────────────── */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      animation: fadeScale 0.4s ease-out both;
+      animation-delay: calc(var(--i, 0) * 0.08s);
+    }
+    .kpi-card__value {
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -1px;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-card__label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--text-dim);
+      margin-top: 8px;
+    }
+    .kpi-card__sub {
+      font-size: 11px;
+      color: var(--text-faint);
+      margin-top: 4px;
+      font-family: var(--font-mono);
+    }
+
+    /* ─── Step Flow ──────────────────────────────────────────────── */
+    .flow-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      position: relative;
+      margin-bottom: 16px;
+    }
+    .flow-steps::before {
+      content: '';
+      position: absolute;
+      top: 28px;
+      left: calc(12.5% + 16px);
+      right: calc(12.5% + 16px);
+      height: 2px;
+      background: linear-gradient(90deg,
+        var(--step-1) 0%, var(--step-1) 32%,
+        var(--step-2) 33%, var(--step-2) 65%,
+        var(--step-3) 66%, var(--step-3) 98%,
+        var(--step-4) 99%
+      );
+      opacity: 0.4;
+      z-index: 0;
+    }
+    .flow-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 0 8px;
+      position: relative;
+      z-index: 1;
+      animation: fadeUp 0.5s ease-out both;
+      animation-delay: calc(var(--i, 0) * 0.1s);
+    }
+    .flow-step__circle {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 2px solid;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      position: relative;
+      z-index: 1;
+    }
+    .flow-step__name {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .flow-step__desc {
+      font-size: 11px;
+      color: var(--text-dim);
+      line-height: 1.5;
+      max-width: 130px;
+    }
+    .flow-step__tag {
+      margin-top: 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+
+    .step-1 .flow-step__circle { color: var(--step-1); border-color: var(--step-1); background: var(--step-1-dim); }
+    .step-1 .flow-step__name   { color: var(--step-1); }
+    .step-1 .flow-step__tag    { background: var(--step-1-dim); color: var(--step-1); }
+    .step-2 .flow-step__circle { color: var(--step-2); border-color: var(--step-2); background: var(--step-2-dim); }
+    .step-2 .flow-step__name   { color: var(--step-2); }
+    .step-2 .flow-step__tag    { background: var(--step-2-dim); color: var(--step-2); }
+    .step-3 .flow-step__circle { color: var(--step-3); border-color: var(--step-3); background: var(--step-3-dim); }
+    .step-3 .flow-step__name   { color: var(--step-3); }
+    .step-3 .flow-step__tag    { background: var(--step-3-dim); color: var(--step-3); }
+    .step-4 .flow-step__circle { color: var(--step-4); border-color: var(--step-4); background: var(--step-4-dim); }
+    .step-4 .flow-step__name   { color: var(--step-4); }
+    .step-4 .flow-step__tag    { background: var(--step-4-dim); color: var(--step-4); }
+
+    /* ─── Component Cards ────────────────────────────────────────── */
+    .component-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .component-grid > * { min-width: 0; }
+    .comp-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      animation: fadeUp 0.4s ease-out both;
+      animation-delay: calc(var(--i, 0) * 0.06s);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .comp-card:hover {
+      transform: translateY(-2px);
+    }
+    .comp-card--blue  { border-left: 3px solid var(--step-1); }
+    .comp-card--blue:hover { border-color: var(--step-1); }
+    .comp-card--purple{ border-left: 3px solid var(--step-2); }
+    .comp-card--purple:hover { border-color: var(--step-2); }
+    .comp-card--green { border-left: 3px solid var(--step-3); }
+    .comp-card--green:hover { border-color: var(--step-3); }
+    .comp-card--orange{ border-left: 3px solid var(--step-4); }
+    .comp-card--orange:hover { border-color: var(--step-4); }
+    .comp-card--neutral{ border-left: 3px solid var(--border-bright); }
+
+    .comp-card__label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 6px;
+    }
+    .comp-card--blue   .comp-card__label { color: var(--step-1); }
+    .comp-card--purple .comp-card__label { color: var(--step-2); }
+    .comp-card--green  .comp-card__label { color: var(--step-3); }
+    .comp-card--orange .comp-card__label { color: var(--step-4); }
+    .comp-card--neutral .comp-card__label { color: var(--text-faint); }
+
+    .comp-card__name {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .comp-card__desc {
+      font-size: 12px;
+      color: var(--text-dim);
+      line-height: 1.55;
+    }
+    .comp-card__bullets {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0 0;
+    }
+    .comp-card__bullets li {
+      font-size: 12px;
+      color: var(--text-dim);
+      padding-left: 14px;
+      position: relative;
+      line-height: 1.7;
+    }
+    .comp-card__bullets li::before {
+      content: '›';
+      position: absolute;
+      left: 0;
+      color: var(--text-faint);
+      font-weight: 700;
+    }
+    .comp-card__bullets code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 1px 5px;
+      border-radius: 3px;
+      border: 1px solid var(--border-bright);
+    }
+
+    /* ─── File Tree ──────────────────────────────────────────────── */
+    .file-tree {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.9;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 24px;
+    }
+    .file-tree__item {
+      position: relative;
+    }
+    .file-tree__dir {
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+    .file-tree__file {
+      color: var(--text-faint);
+    }
+    .file-tree__comment {
+      color: var(--text-faint);
+      font-size: 11px;
+      opacity: 0.7;
+    }
+    .file-tree .t-blue   { color: var(--step-1); }
+    .file-tree .t-purple { color: var(--step-2); }
+    .file-tree .t-green  { color: var(--step-3); }
+    .file-tree .t-orange { color: var(--step-4); }
+    .file-tree .t-dim    { color: var(--text-faint); }
+
+    /* ─── Code blocks ─────────────────────────────────────────────── */
+    .code-wrap {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .code-wrap__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 16px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+    .code-wrap__lang {
+      font-size: 10px;
+      padding: 2px 7px;
+      background: var(--border);
+      border-radius: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .code-wrap pre {
+      margin: 0;
+      padding: 18px 20px;
+      background: var(--bg-subtle);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--text);
+      max-height: 420px;
+      overflow-y: auto;
+    }
+    .code-wrap pre .kw  { color: #93c5fd; }   /* keyword — blue */
+    .code-wrap pre .ty  { color: #6ee7b7; }   /* type — teal */
+    .code-wrap pre .fn  { color: #fde68a; }   /* function — amber */
+    .code-wrap pre .st  { color: #fca5a5; }   /* string — rose */
+    .code-wrap pre .cm  { color: var(--text-faint); font-style: italic; }  /* comment */
+    .code-wrap pre .nu  { color: #c4b5fd; }   /* number — lavender */
+    .code-wrap pre .dc  { color: #86efac; }   /* decorator — green */
+    .code-wrap pre .op  { color: var(--text-dim); }
+
+    /* ─── Data Table ─────────────────────────────────────────────── */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .data-table thead { position: sticky; top: 0; z-index: 2; }
+    .data-table th {
+      background: var(--surface-2);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--text-faint);
+      text-align: left;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-bright);
+      white-space: nowrap;
+    }
+    .data-table td {
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      color: var(--text);
+    }
+    .data-table tbody tr:hover { background: var(--surface-2); }
+    .data-table tbody tr:last-child td { border-bottom: none; }
+    .data-table td.old { color: var(--text-dim); }
+    .data-table td.new { color: var(--text); font-weight: 500; }
+    .data-table td small {
+      display: block;
+      color: var(--text-faint);
+      font-size: 11px;
+      font-family: var(--font-mono);
+      margin-top: 2px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      padding: 2px 7px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .badge--old   { background: var(--red-dim);   color: var(--red); }
+    .badge--new   { background: var(--green-dim); color: var(--green); }
+    .badge--info  { background: var(--step-1-dim); color: var(--step-1); }
+    .badge--amber { background: var(--amber-dim); color: var(--amber); }
+    .badge--dim   { background: var(--border); color: var(--text-dim); }
+
+    /* ─── Phases Timeline ────────────────────────────────────────── */
+    .phases {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .phases > * { min-width: 0; }
+    .phase-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      position: relative;
+      animation: fadeUp 0.5s ease-out both;
+      animation-delay: calc(var(--i, 0) * 0.1s);
+      transition: transform 0.2s ease;
+    }
+    .phase-card:hover { transform: translateY(-3px); }
+    .phase-card__num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 5px;
+      display: inline-block;
+      margin-bottom: 12px;
+    }
+    .phase-card__title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .phase-card__time {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-faint);
+      margin-bottom: 14px;
+    }
+    .phase-card__items {
+      list-style: none;
+      padding: 0;
+    }
+    .phase-card__items li {
+      font-size: 12px;
+      color: var(--text-dim);
+      padding: 4px 0 4px 16px;
+      position: relative;
+      border-bottom: 1px solid var(--border);
+      line-height: 1.5;
+    }
+    .phase-card__items li:last-child { border-bottom: none; }
+    .phase-card__items li::before {
+      content: '';
+      position: absolute;
+      left: 4px;
+      top: 11px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+    }
+
+    .phase-1 { border-top: 3px solid var(--step-1); }
+    .phase-1 .phase-card__num { background: var(--step-1-dim); color: var(--step-1); }
+    .phase-1 .phase-card__items li::before { background: var(--step-1); }
+    .phase-2 { border-top: 3px solid var(--step-2); }
+    .phase-2 .phase-card__num { background: var(--step-2-dim); color: var(--step-2); }
+    .phase-2 .phase-card__items li::before { background: var(--step-2); }
+    .phase-3 { border-top: 3px solid var(--step-3); }
+    .phase-3 .phase-card__num { background: var(--step-3-dim); color: var(--step-3); }
+    .phase-3 .phase-card__items li::before { background: var(--step-3); }
+    .phase-4 { border-top: 3px solid var(--step-4); }
+    .phase-4 .phase-card__num { background: var(--step-4-dim); color: var(--step-4); }
+    .phase-4 .phase-card__items li::before { background: var(--step-4); }
+
+    /* ─── Timeline bar ───────────────────────────────────────────── */
+    .timeline-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin-top: 20px;
+    }
+    .timeline-bar__label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-faint);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+    .timeline-bar__track {
+      display: flex;
+      height: 28px;
+      border-radius: 6px;
+      overflow: hidden;
+      gap: 2px;
+      background: var(--bg-subtle);
+      padding: 3px;
+    }
+    .timeline-bar__seg {
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      transition: opacity 0.2s ease;
+      cursor: default;
+    }
+    .timeline-bar__seg:hover { opacity: 0.85; }
+    .timeline-bar__legend {
+      display: flex;
+      gap: 20px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .timeline-bar__legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+    .timeline-bar__legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    /* ─── Architecture Diagram ───────────────────────────────────── */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: 200px 1fr 180px;
+      grid-template-rows: auto auto auto;
+      gap: 14px;
+      align-items: start;
+      position: relative;
+    }
+    .arch-grid > * { min-width: 0; }
+    .arch-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-size: 12px;
+      position: relative;
+    }
+    .arch-box__title {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+    .arch-box ul {
+      list-style: none;
+      padding: 0;
+    }
+    .arch-box ul li {
+      padding: 3px 0 3px 14px;
+      position: relative;
+      color: var(--text-dim);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    .arch-box ul li::before {
+      content: '·';
+      position: absolute;
+      left: 4px;
+      color: var(--text-faint);
+      font-size: 14px;
+      line-height: 1.2;
+    }
+    .arch-box ul code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text);
+    }
+
+    .arch-blue   { border-left: 3px solid var(--step-1); }
+    .arch-blue   .arch-box__title { color: var(--step-1); }
+    .arch-purple { border-left: 3px solid var(--step-2); }
+    .arch-purple .arch-box__title { color: var(--step-2); }
+    .arch-green  { border-left: 3px solid var(--step-3); }
+    .arch-green  .arch-box__title { color: var(--step-3); }
+    .arch-orange { border-left: 3px solid var(--step-4); }
+    .arch-orange .arch-box__title { color: var(--step-4); }
+    .arch-dim    { border-left: 3px solid var(--border-bright); }
+    .arch-dim    .arch-box__title { color: var(--text-faint); }
+
+    .arch-span2 { grid-column: span 2; }
+    .arch-span3 { grid-column: 1 / -1; }
+
+    .arch-row {
+      display: contents;
+    }
+
+    /* ─── Mock offers table ──────────────────────────────────────── */
+    .offers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+    }
+    .offer-mini {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      animation: fadeUp 0.4s ease-out both;
+      animation-delay: calc(var(--i, 0) * 0.04s);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .offer-mini:hover { transform: translateY(-2px); border-color: var(--step-4); }
+    .offer-mini__company {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .offer-mini__formula {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-faint);
+      margin-bottom: 10px;
+    }
+    .offer-mini__price {
+      font-size: 22px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.5px;
+    }
+    .offer-mini__price span {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--text-faint);
+      margin-left: 2px;
+    }
+    .offer-mini__stars {
+      margin-top: 8px;
+      color: var(--step-4);
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+    .offer-mini__rec {
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--step-3);
+    }
+
+    /* ─── Callout ─────────────────────────────────────────────────── */
+    .callout {
+      padding: 14px 18px;
+      border-radius: 8px;
+      border-left: 4px solid var(--callout-border);
+      background: var(--callout-bg);
+      margin: 16px 0;
+      font-size: 13px;
+    }
+    .callout--info    { --callout-border: var(--step-1); --callout-bg: var(--step-1-dim); }
+    .callout--green   { --callout-border: var(--step-3); --callout-bg: var(--step-3-dim); }
+    .callout--amber   { --callout-border: var(--amber);  --callout-bg: var(--amber-dim);  }
+    .callout__title { font-weight: 600; margin-bottom: 4px; color: var(--callout-border); font-size: 12px; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 1px; }
+
+    /* ─── API Endpoints ───────────────────────────────────────────── */
+    .endpoint {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .endpoint:last-child { border-bottom: none; }
+    .endpoint__method {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .method-post { background: var(--step-3-dim); color: var(--step-3); }
+    .method-get  { background: var(--step-1-dim); color: var(--step-1); }
+    .endpoint__path {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+    .endpoint__desc {
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    /* ─── Divider ─────────────────────────────────────────────────── */
+    .page-divider {
+      border: none;
+      height: 1px;
+      background: var(--border);
+      margin: 48px 0;
+    }
+
+    /* ─── Animations ──────────────────────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeScale {
+      from { opacity: 0; transform: scale(0.93); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    .animate-up { animation: fadeUp 0.5s ease-out both; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* ─── Responsive ──────────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .kpi-row   { grid-template-columns: repeat(2, 1fr); }
+      .flow-steps { grid-template-columns: repeat(2, 1fr); gap: 20px; }
+      .flow-steps::before { display: none; }
+      .phases    { grid-template-columns: repeat(2, 1fr); }
+      .arch-grid { grid-template-columns: 1fr 1fr; }
+      .arch-span2 { grid-column: span 1; }
+      .arch-span3 { grid-column: span 2; }
+    }
+    @media (max-width: 600px) {
+      .kpi-row   { grid-template-columns: repeat(2, 1fr); }
+      .flow-steps { grid-template-columns: 1fr 1fr; }
+      .phases    { grid-template-columns: 1fr; }
+      .arch-grid { grid-template-columns: 1fr; }
+      .arch-span2, .arch-span3 { grid-column: span 1; }
+      .page-wrap { padding: 0 16px; }
+      .page-header { padding: 40px 16px 32px; }
+    }
+
+    /* ─── Sticky nav ──────────────────────────────────────────────── */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15,23,42,0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-bright);
+      padding: 0 24px;
+    }
+    @media (prefers-color-scheme: light) {
+      .top-nav { background: rgba(241,245,249,0.88); }
+    }
+    .top-nav__inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 10px 0;
+    }
+    .top-nav__inner::-webkit-scrollbar { display: none; }
+    .nav-link {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-faint);
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 5px;
+      white-space: nowrap;
+      transition: color 0.15s ease, background 0.15s ease;
+      flex-shrink: 0;
+    }
+    .nav-link:hover { color: var(--text); background: var(--surface); }
+    .nav-sep { color: var(--text-faint); font-size: 10px; opacity: 0.4; flex-shrink: 0; }
+
+    /* ─── Two-col layout helper ─────────────────────────────────── */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .two-col > * { min-width: 0; }
+    @media (max-width: 700px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ───────────── Sticky Navigation ───────────── -->
+<nav class="top-nav" aria-label="Page sections">
+  <div class="top-nav__inner">
+    <a href="#overview" class="nav-link">Vue d'ensemble</a>
+    <span class="nav-sep">/</span>
+    <a href="#flow" class="nav-link">Parcours utilisateur</a>
+    <span class="nav-sep">/</span>
+    <a href="#architecture" class="nav-link">Architecture</a>
+    <span class="nav-sep">/</span>
+    <a href="#models" class="nav-link">Modèles</a>
+    <span class="nav-sep">/</span>
+    <a href="#services" class="nav-link">Services</a>
+    <span class="nav-sep">/</span>
+    <a href="#routing" class="nav-link">Routing</a>
+    <span class="nav-sep">/</span>
+    <a href="#components" class="nav-link">Composants</a>
+    <span class="nav-sep">/</span>
+    <a href="#phases" class="nav-link">Phases</a>
+    <span class="nav-sep">/</span>
+    <a href="#mockdata" class="nav-link">Mock Data</a>
+    <span class="nav-sep">/</span>
+    <a href="#comparison" class="nav-link">Dispofi vs New</a>
+    <span class="nav-sep">/</span>
+    <a href="#api" class="nav-link">API</a>
+  </div>
+</nav>
+
+<!-- ───────────── Header ───────────── -->
+<header class="page-header" id="overview">
+  <div class="page-header__eyebrow">Plan d'implémentation</div>
+  <h1 class="page-header__title">Comparateur<br>Mutuelles Santé</h1>
+  <p class="page-header__sub">
+    Un comparateur simplifié construit from scratch en Angular 17, TailwindCSS et Angular Signals —
+    inspiré de l'architecture Dispofi, sans la complexité multi-tenant.
+  </p>
+  <div class="header-meta">
+    <span class="header-badge">Angular 17</span>
+    <span class="header-badge">TailwindCSS</span>
+    <span class="header-badge">TypeScript strict</span>
+    <span class="header-badge">RxJS 7</span>
+    <span class="header-badge">Angular Signals</span>
+    <span class="header-badge header-badge--highlight">~8h estimation</span>
+  </div>
+</header>
+
+<div class="page-wrap">
+
+  <!-- ───────────── KPIs ───────────── -->
+  <div class="kpi-row">
+    <div class="kpi-card" style="--i:0; border-top: 3px solid var(--step-1);">
+      <div class="kpi-card__value" style="color: var(--step-1);">4</div>
+      <div class="kpi-card__label">Étapes</div>
+      <div class="kpi-card__sub">vs 11 chez Dispofi</div>
+    </div>
+    <div class="kpi-card" style="--i:1; border-top: 3px solid var(--step-2);">
+      <div class="kpi-card__value" style="color: var(--step-2);">8</div>
+      <div class="kpi-card__label">Heures</div>
+      <div class="kpi-card__sub">4 phases de dev</div>
+    </div>
+    <div class="kpi-card" style="--i:2; border-top: 3px solid var(--step-3);">
+      <div class="kpi-card__value" style="color: var(--step-3);">10</div>
+      <div class="kpi-card__label">Offres Mock</div>
+      <div class="kpi-card__sub">Alptis → AG2R</div>
+    </div>
+    <div class="kpi-card" style="--i:3; border-top: 3px solid var(--step-4);">
+      <div class="kpi-card__value" style="color: var(--step-4);">0</div>
+      <div class="kpi-card__label">Tenant</div>
+      <div class="kpi-card__sub">Générique, sans branding</div>
+    </div>
+  </div>
+
+  <!-- ───────────── Parcours utilisateur ───────────── -->
+  <section class="section" id="flow">
+    <div class="section-title">
+      <span class="section-title__dot" style="background: var(--step-1);"></span>
+      Parcours utilisateur — 4 étapes
+    </div>
+
+    <div class="flow-steps">
+      <div class="flow-step step-1" style="--i:0;">
+        <div class="flow-step__circle">1</div>
+        <div class="flow-step__name">Composition</div>
+        <div class="flow-step__desc">Qui assurer ? Seul, Couple ou Famille</div>
+        <div class="flow-step__tag">CompositionComponent</div>
+      </div>
+      <div class="flow-step step-2" style="--i:1;">
+        <div class="flow-step__circle">2</div>
+        <div class="flow-step__name">Profil</div>
+        <div class="flow-step__desc">Dates de naissance, code postal, date d'effet, contact</div>
+        <div class="flow-step__tag">ProfileFormComponent</div>
+      </div>
+      <div class="flow-step step-3" style="--i:2;">
+        <div class="flow-step__circle">3</div>
+        <div class="flow-step__name">Besoins</div>
+        <div class="flow-step__desc">Niveaux hospitalisation, dentaire, optique, chambre</div>
+        <div class="flow-step__tag">NeedsFormComponent</div>
+      </div>
+      <div class="flow-step step-4" style="--i:3;">
+        <div class="flow-step__circle">4</div>
+        <div class="flow-step__name">Offres</div>
+        <div class="flow-step__desc">Résultats avec tri et filtre</div>
+        <div class="flow-step__tag">OffresListComponent</div>
+      </div>
+    </div>
+
+    <div class="ve-card ve-card--recessed" style="margin-top: 20px;">
+      <div style="font-family: var(--font-mono); font-size: 11px; color: var(--text-faint); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1.5px;">Guards de navigation</div>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-family: var(--font-mono); font-size: 12px;">
+        <span style="background: var(--step-1-dim); color: var(--step-1); padding: 4px 10px; border-radius: 5px;">/ (redirect)</span>
+        <span style="color: var(--text-faint);">→</span>
+        <span style="background: var(--step-1-dim); color: var(--step-1); padding: 4px 10px; border-radius: 5px;">/composition</span>
+        <span style="color: var(--text-faint);">→</span>
+        <span style="background: var(--step-2-mid); color: var(--step-2); padding: 4px 10px; border-radius: 5px;">/profil <span style="opacity:0.7; font-size:10px;">CompositionGuard</span></span>
+        <span style="color: var(--text-faint);">→</span>
+        <span style="background: var(--step-3-mid); color: var(--step-3); padding: 4px 10px; border-radius: 5px;">/besoins <span style="opacity:0.7; font-size:10px;">ProfileGuard</span></span>
+        <span style="color: var(--text-faint);">→</span>
+        <span style="background: var(--step-4-mid); color: var(--step-4); padding: 4px 10px; border-radius: 5px;">/offres <span style="opacity:0.7; font-size:10px;">NeedsGuard</span></span>
+      </div>
+    </div>
+  </section>
+
+  <hr class="page-divider">
+
+  <!-- ───────────── Architecture ───────────── -->
+  <section class="section" id="architecture">
+    <div class="section-title">
+      <span class="section-title__dot" style="background: var(--step-2);"></span>
+      Architecture du projet
+    </div>
+
+    <div class="two-col" style="margin-bottom: 20px;">
+      <!-- File Tree -->
+      <div>
+        <div style="font-family: var(--font-mono); font-size: 10px; color: var(--text-faint); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1.5px;">Structure des fichiers</div>
+        <div class="file-tree">
+<span class="t-dim">comparateur/</span>
+├── <span class="file-tree__dir">src/</span>
+│   ├── <span class="file-tree__dir">app/</span>
+│   │   ├── <span class="file-tree__dir">core/</span>
+│   │   │   ├── <span class="file-tree__dir t-dim">models/</span>    <span class="file-tree__comment"># interfaces TS</span>
+│   │   │   ├── <span class="file-tree__dir t-dim">services/</span>   <span class="file-tree__comment"># Profile, Offers</span>
+│   │   │   └── <span class="file-tree__dir t-dim">guards/</span>     <span class="file-tree__comment"># 3 guards</span>
+│   │   ├── <span class="file-tree__dir">features/</span>
+│   │   │   ├── <span class="file-tree__dir t-blue">step-composition/</span>
+│   │   │   ├── <span class="file-tree__dir t-purple">step-profile/</span>
+│   │   │   ├── <span class="file-tree__dir t-green">step-needs/</span>
+│   │   │   └── <span class="file-tree__dir t-orange">step-offers/</span>
+│   │   ├── <span class="file-tree__dir">shared/</span>
+│   │   │   ├── <span class="file-tree__dir t-dim">components/</span> <span class="file-tree__comment"># Stepper, Card…</span>
+│   │   │   └── <span class="file-tree__dir t-dim">pipes/</span>
+│   │   └── <span class="file-tree__file">app.routes.ts</span>
+│   ├── <span class="file-tree__dir">assets/</span>
+│   │   ├── <span class="file-tree__dir t-dim">logos/</span>          <span class="file-tree__comment"># SVG assureurs</span>
+│   │   └── <span class="file-tree__dir t-orange">mock-data/</span>     <span class="file-tree__comment"># offers.json</span>
+│   └── <span class="file-tree__dir">styles/</span>
+│       └── <span class="file-tree__file">tailwind.css</span>
+├── <span class="file-tree__file">tailwind.config.js</span>
+├── <span class="file-tree__file">angular.json</span>
+└── <span class="file-tree__file">package.json</span>
+        </div>
+      </div>
+
+      <!-- Architecture boxes -->
+      <div>
+        <div style="font-family: var(--font-mono); font-size: 10px; color: var(--text-faint); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1.5px;">Couches applicatives</div>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div class="arch-box arch-dim">
+            <div class="arch-box__title">Routing + Guards</div>
+            <ul>
+              <li><code>app.routes.ts</code> — 4 routes lazy-loaded</li>
+              <li><code>CompositionGuard</code>, <code>ProfileGuard</code>, <code>NeedsGuard</code></li>
+            </ul>
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <div class="arch-box arch-blue" style="flex: 1; min-width: 0;">
+              <div class="arch-box__title">Features</div>
+              <ul>
+                <li><code>step-composition</code></li>
+                <li><code>step-profile</code></li>
+                <li><code>step-needs</code></li>
+                <li><code>step-offers</code></li>
+              </ul>
+            </div>
+            <div class="arch-box arch-dim" style="flex: 1; min-width: 0;">
+              <div class="arch-box__title">Shared</div>
+              <ul>
+                <li><code>StepperComponent</code></li>
+                <li><code>OfferCardComponent</code></li>
+                <li><code>NeedsSelectorComponent</code></li>
+              </ul>
+            </div>
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <div class="arch-box arch-purple" style="flex: 1; min-width: 0;">
+              <div class="arch-box__title">Services (Core)</div>
+              <ul>
+                <li><code>ProfileService</code> — Signals</li>
+                <li><code>OffersService</code> — RxJS + cache</li>
+              </ul>
+            </div>
+            <div class="arch-box arch-dim" style="flex: 1; min-width: 0;">
+              <div class="arch-box__title">Data Layer</div>
+              <ul>
+                <li><code>localStorage</code> — profil</li>
+                <li><code>offers.json</code> — mock</li>
+                <li><code>1h cache</code> — signal</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="page-divider">
+
+  <!-- ───────────── Data Models ───────────── -->
+  <section class="section" id="models">
+    <div class="section-title">
+      <span class="section-title__dot" style="background: var(--step-3);"></span>
+      Modèles de données TypeScript
+    </div>
+
+    <div class="two-col">
+      <div>
+        <div class="code-wrap">
+          <div class="code-wrap__header">
+            <span>core/models/profile.model.ts</span>
+            <span class="code-wrap__lang">typescript</span>
+          </div>
+          <pre><code><span class="kw">interface</span> <span class="ty">Profile</span> {
+  composition: <span class="st">'seul'</span> | <span class="st">'couple'</span> | <span class="st">'famille'</span>;
+  adherent: <span class="ty">Member</span>;
+  partner?: <span class="ty">Member</span>;
+  children?: <span class="ty">ChildMember</span>[];
+  location: {
+    postalCode: <span class="ty">string</span>;
+    city: <span class="ty">string</span>;
+    department: <span class="ty">string</span>;
+  };
+  effectiveDate: <span class="ty">Date</span>;
+  contact: {
+    name: <span class="ty">string</span>;
+    firstname: <span class="ty">string</span>;
+    email: <span class="ty">string</span>;
+    phone: <span class="ty">string</span>;
+  };
+  needs: {
+    hospiLevel: <span class="nu">100</span> | <span class="nu">150</span> | <span class="nu">200</span> | <span class="nu">300</span>;
+    dentalLevel: <span class="nu">100</span> | <span class="nu">150</span> | <span class="nu">200</span> | <span class="nu">250</span>;
+    hasOptical: <span class="ty">boolean</span>;
+    hasPrivateRoom: <span class="ty">boolean</span>;
+  };
+}
+
+<span class="kw">interface</span> <span class="ty">Member</span> {
+  gender: <span class="st">'M'</span> | <span class="st">'F'</span>;
+  birthDate: <span class="ty">Date</span>;
+  regime: <span class="st">'SS'</span> | <span class="st">'TNS'</span> | <span class="st">'AGRI'</span> | <span class="st">'FONCT'</span>;
+}</code></pre>
+        </div>
+      </div>
+      <div>
+        <div class="code-wrap">
+          <div class="code-wrap__header">
+            <span>core/models/offer.model.ts</span>
+            <span class="code-wrap__lang">typescript</span>
+          </div>
+          <pre><code><span class="kw">interface</span> <span class="ty">Offer</span> {
+  id: <span class="ty">string</span>;
+  companyCode: <span class="ty">string</span>;
+  companyName: <span class="ty">string</span>;
+  formulaName: <span class="ty">string</span>;
+  rate: <span class="ty">number</span>;          <span class="cm">// EUR/mois</span>
+  coverages: {
+    hospi: <span class="ty">number</span>;       <span class="cm">// % BRSS</span>
+    dental: <span class="ty">number</span>;      <span class="cm">// % BRSS</span>
+    basicCare: <span class="ty">number</span>;   <span class="cm">// % BRSS</span>
+    privateRoom: <span class="ty">number</span>; <span class="cm">// EUR/jour</span>
+    optical: <span class="ty">number</span>;     <span class="cm">// EUR/an</span>
+  };
+  stars: <span class="nu">1</span> | <span class="nu">2</span> | <span class="nu">3</span>;
+  isRecommended: <span class="ty">boolean</span>;
+}</code></pre>
+        </div>
+        <div class="callout callout--info" style="margin-top: 14px;">
+          <div class="callout__title">TypeScript Strict Mode</div>
+          Toutes les interfaces en <code style="font-family: var(--font-mono); font-size: 11px;">strict: true</code>. Les champs optionnels sont explicitement marqués <code style="font-family: var(--font-mono); font-size: 11px;">?</code>. Les unions de littéraux remplacent les enums pour les niveaux de couverture.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="page-divider">
+
+  <!-- ───────────── Services ───────────── -->
+  <section class="section" id="services">
+    <div class="section-title">
+      <span class="section-title__dot" style="background: var(--step-4);"></span>
+      Services — État & Données
+    </div>
+
+    <div class="two-col">
+      <div>
+        <div class="code-wrap">
+          <div class="code-wrap__header">
+            <span>core/services/profile.service.ts</span>
+            <span class="code-wrap__lang">typescript</span>
+          </div>
+          <pre><code><span class="dc">@Injectable</span>({ providedIn: <span class="st">'root'</span> })
+<span class="kw">class</span> <span class="ty">ProfileService</span> {
+  <span class="kw">private</span> profileSignal =
+    <span class="fn">signal</span>&lt;<span class="ty">Partial</span>&lt;<span class="ty">Profile</span>&gt;&gt;({});
+
+  <span class="cm">// Readonly public accessor</span>
+  profile = <span class="kw">this</span>.profileSignal.<span class="fn">asReadonly</span>();
+
+  <span class="fn">update</span>(partial: <span class="ty">Partial</span>&lt;<span class="ty">Profile</span>&gt;) {
+    <span class="kw">this</span>.profileSignal.<span class="fn">update</span>(p =>
+      ({ ...p, ...partial })
+    );
+    <span class="kw">this</span>.<span class="fn">save</span>();
+  }
+
+  <span class="fn">save</span>() {
+    <span class="ty">localStorage</span>.<span class="fn">setItem</span>(
+      <span class="st">'profile'</span>,
+      <span class="ty">JSON</span>.<span class="fn">stringify</span>(<span class="kw">this</span>.profileSignal())
+    );
+  }
+
+  <span class="fn">load</span>() {
+    <span class="kw">const</span> raw = <span class="ty">localStorage</span>.<span class="fn">getItem</span>(<span class="st">'profile'</span>);
+    <span class="kw">if</span> (raw) <span class="kw">this</span>.profileSignal.<span class="fn">set</span>(<span class="ty">JSON</span>.<span class="fn">parse</span>(raw));
+  }
+
+  <span class="fn">getHash</span>(): <span class="ty">string</span> {
+    <span class="cm">// MD5 du profil sans le contact</span>
+    <span class="kw">const</span> { contact, ...rest } = <span class="kw">this</span>.profileSignal();
+    <span class="kw">return</span> <span class="fn">md5</span>(<span class="ty">JSON</span>.<span class="fn">stringify</span>(rest));
+  }
+}</code></pre>
+        </div>
+      </div>
+
+      <div>
+        <div class="code-wrap">
+          <div class="code-wrap__header">
+            <span>core/services/offers.service.ts</span>
+            <span class="code-wrap__lang">typescript</span>
+          </div>
+          <pre><code><span class="kw">type</span> <span class="ty">Cache</span> = {
+  offers: <span class="ty">Offer</span>[];
+  timestamp: <span class="ty">number</span>;
+  hash: <span class="ty">string</span>;
+} | <span class="kw">null</span>;
+
+<span class="dc">@Injectable</span>({ providedIn: <span class="st">'root'</span> })
+<span class="kw">class</span> <span class="ty">OffersService</span> {
+  <span class="kw">private</span> cache = <span class="fn">signal</span>&lt;<span class="ty">Cache</span>&gt;(<span class="kw">null</span>);
+
+  <span class="fn">getOffers</span>(profile: <span class="ty">Profile</span>): <span class="ty">Observable</span>&lt;<span class="ty">Offer</span>[]&gt; {
+    <span class="kw">const</span> hash = <span class="kw">this</span>.profileSvc.<span class="fn">getHash</span>();
+    <span class="kw">const</span> c = <span class="kw">this</span>.cache();
+    <span class="kw">const</span> TTL = <span class="nu">3_600_000</span>; <span class="cm">// 1h</span>
+
+    <span class="kw">if</span> (c && c.hash === hash
+        && <span class="ty">Date</span>.<span class="fn">now</span>() - c.timestamp &lt; TTL) {
+      <span class="kw">return</span> <span class="fn">of</span>(c.offers);
+    }
+
+    <span class="cm">// POST API ou fallback mock</span>
+    <span class="kw">return</span> <span class="kw">this</span>.http.<span class="fn">post</span>&lt;<span class="ty">Offer</span>[]&gt;(
+      <span class="st">'/api/offers'</span>, profile
+    ).<span class="fn">pipe</span>(
+      <span class="fn">catchError</span>(() => <span class="kw">this</span>.<span class="fn">loadMock</span>()),
+      <span class="fn">tap</span>(offers => <span class="kw">this</span>.cache.<span class="fn">set</span>(
+        { offers, timestamp: <span class="ty">Date</span>.<span class="fn">now</span>(), hash }
+      ))
+    );
+  }
+
+  <span class="fn">sortOffers</span>(o: <span class="ty">Offer</span>[], by: <span class="st">'price'</span>|<span class="st">'coverage'</span>) { <span class="cm">...</span> }
+  <span class="fn">filterOffers</span>(o: <span class="ty">Offer</span>[], hospi: <span class="ty">number</span>, dental: <span class="ty">number</span>) { <span class="cm">...</span> }
+  <span class="kw">private</span> <span class="fn">loadMock</span>() { <span class="cm">/* HTTP GET /assets/mock-data/offers.json */</span> }
+}</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout callout--green" style="margin-top: 16px;">
+      <div class="callout__title">Stratégie de cache Signals</div>
+      Le cache est géré via un Signal Angular (pas un BehaviorSubject). Il se réinitialise si le hash du profil change (besoins ou données personnelles modifiés), garantissant que les offres affichées correspondent toujours au dernier profil.
+    </div>
+  </section>
+
+  <hr class="page-divider">
+
+  <!-- ───────────── Routing ───────────── -->
+  <section class="section" id="routing">
+    <div class="section-title">
+      <span class="section-title__dot" style="background: var(--step-1);"></span>
+      Configuration du routing
+    </div>
+
+    <div class="code-wrap animate-up">
+      <div class="code-wrap__header">
+        <span>app/app.routes.ts</span>
+        <span class="code-wrap__lang">typescript</span>
+      </div>
+      <pre><code><span class="kw">import</span> { <span class="ty">Routes</span> } <span class="kw">from</span> <span class="st">'@angular/router'</span>;
+
+<span class="kw">export const</span> <span class="fn">routes</span>: <span class="ty">Routes</span> = [
+  {
+    path: <span class="st">''</span>,
+    redirectTo: <span class="st">'composition'</span>,
+    pathMatch: <span class="st">'full'</span>
+  },
+  {
+    path: <span class="st">'composition'</span>,
+    loadComponent: () => <span class="kw">import</span>(<span class="st">'./features/step-composition/composition.component'</span>)
+      .<span class="fn">then</span>(m => m.<span class="ty">CompositionComponent</span>)
+  },
+  {
+    path: <span class="st">'profil'</span>,
+    loadComponent: () => <span class="kw">import</span>(<span class="st">'./features/step-profile/profile.component'</span>)
+      .<span class="fn">then</span>(m => m.<span class="ty">ProfileComponent</span>),
+    canActivate: [<span class="ty">CompositionGuard</span>]
+  },
+  {
+    path: <span class="st">'besoins'</span>,
+    loadComponent: () => <span class="kw">import</span>(<span class="st">'./features/step-needs/needs.component'</span>)
+      .<span class="fn">then</span>(m => m.<span class="ty">NeedsComponent</span>),
+    canActivate: [<span class="ty">ProfileGuard</span>]
+  },
+  {
+    path: <span class="st">'offres'</span>,
+    loadComponent: () => <span class="kw">import</span>(<span class="st">'./features/step-offers/offres.component'</span>)
+      .<span class="fn">then</span>(m => m.<span class="ty">OffresComponent</span>),
+    canActivate: [<span class="ty">NeedsGuard</span>]
+  },
+  { path: <span class="st">'**'</span>, redirectTo: <span class="st">'composition'</span> }
+];</code></pre>
+    </div>
+
+    <div class="callout callout--amber" style="margin-top: 14px;">
+      <div class="callout__title">Lazy Loading</div>
+      Toutes les routes utilisent <code style="font-family: var(--font-mono); font-size: 11px;">loadComponent()</code> pour le code-splitting automatique. Chaque étape est un bundle indépendant — l'utilisateur ne charge que ce qu'il visite.
+    </div>
+  </section>
+
+  <hr class="page-divider">
+
+  <!-- ───────────── Components ───────────── -->
+  <section class="section" id="components">
+    <div class="section-title">
+      <span class="section-title__dot" style="background: var(--step-2);"></span>
+      Composants clés
+    </div>
+
+    <div class="component-grid">
+      <div class="comp-card comp-card--neutral" style="--i:0;">
+        <div class="comp-card__label">Shared</div>
+        <div class="comp-card__name">StepperComponent</div>
+        <div class="comp-card__desc">Barre de progression 4 étapes. Cliquable uniquement vers les étapes déjà complétées.</div>
+        <ul class="comp-card__bullets">
+          <li>Input: <code>currentStep: 1|2|3|4</code></li>
+          <li>Output: <code>stepClicked: EventEmitter</code></li>
+          <li>Calcul: <code>isCompleted(n)</code> via ProfileService</li>
+        </ul>
+      </div>
+
+      <div class="comp-card comp-card--blue" style="--i:1;">
+        <div class="comp-card__label">Étape 1 — Bleu</div>
+        <div class="comp-card__name">CompositionComponent</div>
+        <div class="comp-card__desc">3 grandes cartes avec icônes. Bordure animée au clic. Stocke en ProfileService.</div>
+        <ul class="comp-card__bullets">
+          <li>Cartes: <code>Seul</code> / <code>Couple</code> / <code>Famille</code></li>
+          <li>Animation: CSS border-color transition</li>
+          <li>Navigation auto vers <code>/profil</code></li>
+        </ul>
+      </div>
+
+      <div class="comp-card comp-card--purple" style="--i:2;">
+        <div class="comp-card__label">Étape 2 — Violet</div>
+        <div class="comp-card__name">ProfileFormComponent</div>
+        <div class="comp-card__desc">Formulaire dynamique Signals. Champs partenaire conditionnels, N rangées enfants.</div>
+        <ul class="comp-card__bullets">
+          <li>Autocomplete code postal → API villes</li>
+          <li><code>computed()</code> pour sections visibles</li>
+          <li>Validation Angular Reactive Forms</li>
+        </ul>
+      </div>
+
+      <div class="comp-card comp-card--green" style="--i:3;">
+        <div class="comp-card__label">Étape 3 — Vert</div>
+        <div class="comp-card__name">NeedsFormComponent</div>
+        <div class="comp-card__desc">Sliders + toggles pour les niveaux de couverture. Preview du niveau sélectionné.</div>
+        <ul class="comp-card__bullets">
+          <li>Slider hospi: <code>100→150→200→300%</code></li>
+          <li>Slider dentaire: <code>100→150→200→250%</code></li>
+          <li>Toggle: chambre particulière + optique</li>
+        </ul>
+      </div>
+
+      <div class="comp-card comp-card--orange" style="--i:4;">
+        <div class="comp-card__label">Étape 4 — Orange</div>
+        <div class="comp-card__name">OfferCardComponent</div>
+        <div class="comp-card__desc">Logo + nom assureur, nom de formule, tarif mensuel en grand, 5 badges de couverture, étoiles, CTA.</div>
+        <ul class="comp-card__bullets">
+          <li>Input: <code>offer: Offer</code></li>
+          <li>Badge "Recommandé" si <code>isRecommended</code></li>
+          <li>Output: <code>selected: EventEmitter&lt;Offer&gt;</code></li>
+        </ul>
+      </div>
+
+      <div class="comp-card comp-card--orange" style="--i:5;">
+        <div class="comp-card__label">Étape 4 — Orange</div>
+        <div class="comp-card__name">OffresListComponent</div>
+        <div class="comp-card__desc">Liste des offres avec tri, filtre et état vide. Lien "Affiner mes besoins" vers étape 3.</div>
+        <ul class="comp-card__bullets">
+          <li>Sort dropdown: prix / couverture</li>
+          <li>Filter: min/max prix, filtre assureur</li>
+          <li>Skeleton loading pendant la requête</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <hr class="page-divider">
+
+  <!-- ───────────── Phases ───────────── -->
+  <section class="section" id="phases">
+    <div class="section-title">
+      <span class="section-title__dot" style="background: var(--step-3);"></span>
+      Phases d'implémentation
+    </div>
+
+    <div class="phases">
+      <div class="phase-card phase-1" style="--i:0;">
+        <span class="phase-card__num">Phase 1</span>
+        <div class="phase-card__title">Infrastructure Core</div>
+        <div class="phase-card__time">~2 heures</div>
+        <ul class="phase-card__items">
+          <li>Init Angular 17 + Tailwind</li>
+          <li>Configuration tsconfig strict</li>
+          <li>Routes + lazy loading</li>
+          <li>CompositionGuard, ProfileGuard, NeedsGuard</li>
+          <li>ProfileService (signals + localStorage)</li>
+          <li>StepperComponent</li>
+        </ul>
+      </div>
+
+      <div class="phase-card phase-2" style="--i:1;">
+        <span class="phase-card__num">Phase 2</span>
+        <div class="phase-card__title">Formulaires</div>
+        <div class="phase-card__time">~3 heures</div>
+        <ul class="phase-card__items">
+          <li>CompositionComponent (3 cartes)</li>
+          <li>ProfileFormComponent (formulaire dynamique)</li>
+          <li>Autocomplete code postal → API villes</li>
+          <li>NeedsFormComponent (sliders/toggles)</li>
+          <li>Validation + messages d'erreur</li>
+          <li>Persistance localStorage au fil du remplissage</li>
+        </ul>
+      </div>
+
+      <div class="phase-card phase-3" style="--i:2;">
+        <span class="phase-card__num">Phase 3</span>
+        <div class="phase-card__title">Offres</div>
+        <div class="phase-card__time">~2 heures</div>
+        <ul class="phase-card__items">
+          <li>Mock JSON (10 offres réalistes)</li>
+          <li>OffersService (cache 1h, hash, fallback)</li>
+          <li>OfferCardComponent</li>
+          <li>OffresListComponent + sort/filter</li>
+          <li>Skeleton loading state</li>
+          <li>État vide (aucun résultat)</li>
+        </ul>
+      </div>
+
+      <div class="phase-card phase-4" style="--i:3;">
+        <span class="phase-card__num">Phase 4</span>
+        <div class="phase-card__title">Finitions</div>
+        <div class="phase-card__time">~1 heure</div>
+        <ul class="phase-card__items">
+          <li>Design responsive mobile-first</li>
+          <li>Transitions de route (Angular animations)</li>
+          <li>Accessibilité (labels, focus, aria)</li>
+          <li>Optimisation performances</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Timeline Bar -->
+    <div class="timeline-bar">
+      <div class="timeline-bar__label">Répartition estimée — 8 heures total</div>
+      <div class="timeline-bar__track">
+        <div class="timeline-bar__seg" style="flex: 2; background: var(--step-1); color: #fff;">P1 · 2h</div>
+        <div class="timeline-bar__seg" style="flex: 3; background: var(--step-2); color: #fff;">P2 · 3h</div>
+        <div class="timeline-bar__seg" style="flex: 2; background: var(--step-3); color: #fff;">P3 · 2h</div>
+        <div class="timeline-bar__seg" style="flex: 1; background: var(--step-4); color: #0f172a;">P4 · 1h</div>
+      </div>
+      <div class="timeline-bar__legend">
+        <div class="timeline-bar__legend-item">
+          <div class="timeline-bar__legend-dot" style="background: var(--step-1);"></div>
+          <span>Infrastructure Core</span>
+        </div>
+        <div class="timeline-bar__legend-item">
+          <div class="timeline-bar__legend-dot" style="background: var(--step-2);"></div>
+          <span>Formulaires</span>
+        </div>
+        <div class="timeline-bar__legend-item">
+          <div class="timeline-bar__legend-dot" style="background: var(--step-3);"></div>
+          <span>Offres</span>
+        </div>
+        <div class="timeline-bar__legend-item">
+          <div class="timeline-bar__legend-dot" style="background: var(--step-4);"></div>
+          <span>Finitions</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="page-divider">
+
+  <!-- ───────────── Mock Data ───────────── -->
+  <section class="section" id="mockdata">
+    <div class="section-title">
+      <span class="section-title__dot" style="background: var(--step-4);"></span>
+      Données Mock — 10 offres (assets/mock-data/offers.json)
+    </div>
+
+    <div class="offers-grid">
+      <div class="offer-mini" style="--i:0;">
+        <div class="offer-mini__company">Alptis</div>
+        <div class="offer-mini__formula">ALPTIS-F1</div>
+        <div class="offer-mini__price" style="color: var(--step-3);">45,50<span>€/mois</span></div>
+        <div class="offer-mini__stars">★★☆</div>
+      </div>
+      <div class="offer-mini" style="--i:1;">
+        <div class="offer-mini__company">April</div>
+        <div class="offer-mini__formula">APRIL-PREMIUM</div>
+        <div class="offer-mini__price" style="color: var(--step-4);">67,80<span>€/mois</span></div>
+        <div class="offer-mini__stars">★★★</div>
+        <div class="offer-mini__rec">Recommandé</div>
+      </div>
+      <div class="offer-mini" style="--i:2;">
+        <div class="offer-mini__company">AXA</div>
+        <div class="offer-mini__formula">AXA-CONFORT</div>
+        <div class="offer-mini__price" style="color: var(--step-2);">58,20<span>€/mois</span></div>
+        <div class="offer-mini__stars">★★★</div>
+      </div>
+      <div class="offer-mini" style="--i:3;">
+        <div class="offer-mini__company">Harmonie Mutuelle</div>
+        <div class="offer-mini__formula">HARM-ESSENTIEL</div>
+        <div class="offer-mini__price" style="color: var(--step-3);">52,40<span>€/mois</span></div>
+        <div class="offer-mini__stars">★★☆</div>
+      </div>
+      <div class="offer-mini" style="--i:4;">
+        <div class="offer-mini__company">Malakoff Humanis</div>
+        <div class="offer-mini__formula">MH-EQUILIBRE</div>
+        <div class="offer-mini__price" style="color: var(--step-4);">61,30<span>€/mois</span></div>
+        <div class="offer-mini__stars">★★★</div>
+      </div>
+      <div class="offer-mini" style="--i:5;">
+        <div class="offer-mini__company">MGEN</div>
+        <div class="offer-mini__formula">MGEN-BASE</div>
+        <div class="offer-mini__price" style="color: var(--step-3);">48,90<span>€/mois</span></div>
+        <div class="offer-mini__stars">★★☆</div>
+        <div class="offer-mini__rec">Recommandé</div>
+      </div>
+      <div class="offer-mini" style="--i:6;">
+        <div class="offer-mini__company">Swiss Life</div>
+        <div class="offer-mini__formula">SL-PRESTIGE</div>
+        <div class="offer-mini__price" style="color: var(--red);">72,10<span>€/mois</span></div>
+        <div class="offer-mini__stars">★★★</div>
+      </div>
+      <div class="offer-mini" style="--i:7;">
+        <div class="offer-mini__company">Groupama</div>
+        <div class="offer-mini__formula">GRP-SERENITE</div>
+        <div class="offer-mini__price" style="color: var(--step-2);">55,60<span>€/mois</span></div>
+        <div class="offer-mini__stars">★★☆</div>
+      </div>
+      <div class="offer-mini" style="--i:8;">
+        <div class="offer-mini__company">Generali</div>
+        <div class="offer-mini__formula">GEN-EVOLUTION</div>
+        <div class="offer-mini__price" style="color: var(--step-4);">63,40<span>€/mois</span></div>
+        <div class="offer-mini__stars">★★★</div>
+      </div>
+      <div class="offer-mini" style="--i:9;">
+        <div class="offer-mini__company">AG2R La Mondiale</div>
+        <div class="offer-mini__formula">AG2R-HARMONIE</div>
+        <div class="offer-mini__price" style="color: var(--step-3);">49,70<span>€/mois</span></div>
+        <div class="offer-mini__stars">★★★</div>
+        <div class="offer-mini__rec">Recommandé</div>
+      </div>
+    </div>
+
+    <details class="ve-card ve-card--recessed" style="margin-top: 16px; padding: 0; overflow: hidden; border-radius: 10px;">
+      <summary style="padding: 14px 20px; cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--text-dim); user-select: none; background: var(--surface);">
+        <span style="font-size: 11px; color: var(--text-faint); transition: transform 0.15s ease;" id="arrow-chevron">▸</span>
+        Structure d'une offre mock (JSON)
+      </summary>
+      <div style="border-top: 1px solid var(--border);">
+        <div class="code-wrap" style="border: none; border-radius: 0;">
+          <pre style="margin: 0; padding: 18px 20px; background: var(--bg-subtle); font-family: var(--font-mono); font-size: 12px; line-height: 1.65; white-space: pre-wrap; word-break: break-word; color: var(--text);"><code>{
+  <span class="st">"id"</span>: <span class="st">"april-premium"</span>,
+  <span class="st">"companyCode"</span>: <span class="st">"april"</span>,
+  <span class="st">"companyName"</span>: <span class="st">"April"</span>,
+  <span class="st">"formulaName"</span>: <span class="st">"April Premium"</span>,
+  <span class="st">"rate"</span>: <span class="nu">67.80</span>,
+  <span class="st">"coverages"</span>: {
+    <span class="st">"hospi"</span>: <span class="nu">200</span>,
+    <span class="st">"dental"</span>: <span class="nu">200</span>,
+    <span class="st">"basicCare"</span>: <span class="nu">130</span>,
+    <span class="st">"privateRoom"</span>: <span class="nu">80</span>,
+    <span class="st">"optical"</span>: <span class="nu">200</span>
+  },
+  <span class="st">"stars"</span>: <span class="nu">3</span>,
+  <span class="st">"isRecommended"</span>: <span class="kw">true</span>
+}</code></pre>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <hr class="page-divider">
+
+  <!-- ───────────── Comparison Table ───────────── -->
+  <section class="section" id="comparison">
+    <div class="section-title">
+      <span class="section-title__dot" style="background: var(--step-1);"></span>
+      Dispofi (existant) vs Nouveau Comparateur
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Aspect</th>
+              <th>Dispofi — Existant</th>
+              <th>Nouveau Comparateur</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Framework</strong></td>
+              <td class="old">Angular 14<small>fin de LTS en 2024</small></td>
+              <td class="new"><span class="badge badge--new">Angular 17</span> Standalone Components<small>Defer, new control flow, signals natifs</small></td>
+            </tr>
+            <tr>
+              <td><strong>State Management</strong></td>
+              <td class="old">Services + BehaviorSubject + LocalStorage<small>Verbeux, subscriptions manuelles</small></td>
+              <td class="new"><span class="badge badge--new">Angular Signals</span> + LocalStorage<small>Réactivité déclarative, pas de subscribe()</small></td>
+            </tr>
+            <tr>
+              <td><strong>Styling</strong></td>
+              <td class="old">Bootstrap 4.6 + SCSS<small>Multiples bundles thème (dispofi-bundle, bonne-assurance-bundle)</small></td>
+              <td class="new"><span class="badge badge--new">Tailwind CSS</span><small>Utility-first, un seul bundle, pas de surcharge CSS</small></td>
+            </tr>
+            <tr>
+              <td><strong>Mobile / Desktop</strong></td>
+              <td class="old">Routes séparées : <code>profil-desktop</code> / <code>profil-mobile</code><small>Double maintenance, duplication de code</small></td>
+              <td class="new"><span class="badge badge--new">Routes uniques</span> responsive<small>Un seul composant, CSS media queries Tailwind</small></td>
+            </tr>
+            <tr>
+              <td><strong>Étapes utilisateur</strong></td>
+              <td class="old"><span class="badge badge--old">11 pages</span><small>Home→Profil→Hospi→Chambre→Optique→AM→Ortho→Dentaire→BesoinsDentaire→Offres</small></td>
+              <td class="new"><span class="badge badge--new">4 pages</span><small>Composition→Profil→Besoins→Offres</small></td>
+            </tr>
+            <tr>
+              <td><strong>Backend</strong></td>
+              <td class="old">API REST complète obligatoire<small>Impossible à démo offline</small></td>
+              <td class="new"><span class="badge badge--new">Mock JSON</span> avec fallback HTTP<small>Demo offline possible, API optionnelle</small></td>
+            </tr>
+            <tr>
+              <td><strong>Multi-tenant</strong></td>
+              <td class="old"><span class="badge badge--old">9 domaines</span><small>Dispofi, Bonne-assurance, Disposur… Configuration domain-based complexe</small></td>
+              <td class="new"><span class="badge badge--new">Mono-tenant</span><small>Générique, sans branding, zéro configuration domaine</small></td>
+            </tr>
+            <tr>
+              <td><strong>Authentification</strong></td>
+              <td class="old">JWT + refresh token + AuthService<small>Cookie prefixes par env (dev_, test_, prod_)</small></td>
+              <td class="new"><span class="badge badge--info">Aucune</span><small>Pas d'auth nécessaire pour un comparateur simple</small></td>
+            </tr>
+            <tr>
+              <td><strong>GrowthBook / A/B</strong></td>
+              <td class="old">Feature flags GrowthBook intégrés<small>CustomerioService, tracking complexe</small></td>
+              <td class="new"><span class="badge badge--info">Non inclus</span><small>Peut être ajouté en Phase 5 si besoin</small></td>
+            </tr>
+            <tr>
+              <td><strong>Complexité globale</strong></td>
+              <td class="old"><span class="badge badge--old">Haute</span><small>Multi-tenant, routing complexe, JWT, feature flags, SCSS themes</small></td>
+              <td class="new"><span class="badge badge--new">Basse</span><small>Single-tenant, 4 routes, signals, Tailwind, mock data</small></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <hr class="page-divider">
+
+  <!-- ───────────── API Endpoints ───────────── -->
+  <section class="section" id="api">
+    <div class="section-title">
+      <span class="section-title__dot" style="background: var(--step-3);"></span>
+      Points d'API (référence Dispofi)
+    </div>
+
+    <div class="ve-card" style="padding: 0;">
+      <div class="endpoint">
+        <div>
+          <span class="endpoint__method method-post">POST</span>
+        </div>
+        <div>
+          <div class="endpoint__path">/health-insurance/comparator/offers</div>
+          <div class="endpoint__desc">Récupère la liste des offres pour un profil donné. Corps JSON : objet Profile complet. Réponse : Offer[]. Remplacé par le mock JSON en cas d'erreur réseau.</div>
+        </div>
+      </div>
+      <div class="endpoint">
+        <div>
+          <span class="endpoint__method method-get">GET</span>
+        </div>
+        <div>
+          <div class="endpoint__path">/health-insurance/comparator/deal/{dealId}</div>
+          <div class="endpoint__desc">Détails d'un deal spécifique. Utilisé dans le flux de souscription après sélection d'une offre. Phase 5 optionnelle.</div>
+        </div>
+      </div>
+      <div class="endpoint">
+        <div>
+          <span class="endpoint__method method-get">GET</span>
+        </div>
+        <div>
+          <div class="endpoint__path">/health-insurance/comparator/location/get-cities-matching-postal-code</div>
+          <div class="endpoint__desc">
+            Autocomplétion du champ code postal. Paramètre : <code style="font-family: var(--font-mono); font-size: 11px; background: var(--surface-2); padding: 1px 5px; border-radius: 3px;">?postalCode=75001</code>. Retourne une liste de villes. Debounce 300ms recommandé côté composant.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout callout--info" style="margin-top: 14px;">
+      <div class="callout__title">Fallback Mock</div>
+      L'OffersService utilise <code style="font-family: var(--font-mono); font-size: 11px;">catchError()</code> pour charger <code style="font-family: var(--font-mono); font-size: 11px;">assets/mock-data/offers.json</code> si l'API est indisponible. Le comparateur reste fonctionnel hors-ligne ou sans backend.
+    </div>
+  </section>
+
+  <!-- ───────────── Footer ───────────── -->
+  <hr class="page-divider">
+  <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+    <div style="font-family: var(--font-mono); font-size: 11px; color: var(--text-faint);">
+      comparateur-mutuelle · Plan d'implémentation · 2026-05-28
+    </div>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <span class="badge badge--info">Angular 17</span>
+      <span class="badge badge--new">Tailwind CSS</span>
+      <span class="badge badge--amber">~8h</span>
+    </div>
+  </div>
+
+</div><!-- end .page-wrap -->
+
+<script>
+  // Collapsible details chevron
+  const details = document.querySelector('details');
+  if (details) {
+    details.addEventListener('toggle', function() {
+      const ch = document.getElementById('arrow-chevron');
+      if (ch) ch.style.transform = details.open ? 'rotate(90deg)' : 'rotate(0deg)';
+    });
+  }
+</script>
+</body>
+</html>
